@@ -3067,7 +3067,13 @@ static inline void special(DisasContext *ctx, int rx, uint32_t sop,
 
     switch (sop) {
     case 0x1:
-        /* sync */
+        /* sync, sync.s, sync.i, sync.is */
+        tcg_gen_mb(TCG_MO_ALL | TCG_BAR_SC);
+        if (ry & 1) {
+            /* Instruction synchronization: fetch the next insn in a new TB. */
+            gen_save_pc(ctx->pc + 4);
+            ctx->base.is_jmp = DISAS_UPDATE;
+        }
         break;
     case 0x4:
         /* bmset */
@@ -3391,7 +3397,7 @@ static inline void special(DisasContext *ctx, int rx, uint32_t sop,
     case 0x21:
         /* bar */
         check_insn(ctx, CPU_C860);
-        /* ignore this instruction. */
+        tcg_gen_mb(TCG_MO_ALL | TCG_BAR_SC);
         break;
     case 0x22:
         /* ck860 tlbi instructions */

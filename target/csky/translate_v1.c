@@ -1408,8 +1408,9 @@ static void disas_csky_v1_insn(CPUCSKYState *env, DisasContext *ctx)
                     ctx->cannot_be_traced = 1;
 #endif
                     break;/*bkpt*/
-                case 0x1:
-                    break;/*sync*/
+                case 0x1: /* sync */
+                    tcg_gen_mb(TCG_MO_ALL | TCG_BAR_SC);
+                    break;
                 case 0x2:
 #if defined(CONFIG_USER_ONLY)
                     generate_exception(ctx, EXCP_CSKY_PRIVILEGE);
