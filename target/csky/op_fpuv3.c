@@ -3431,7 +3431,7 @@ void FPUV3_HELPER(fstd)(CPUCSKYState *env, uint32_t insn)
     a = env->regs[vrx];
 
     probe_pages(env, a + offset, 8, GETPC());
-#ifndef TARGET_BIG_ENDIAN
+#if !TARGET_BIG_ENDIAN
     c = env->vfp.reg[vrz].udspi[0];
     csky_cpu_stl_data_ra(env, a + offset, c, GETPC());
     c = env->vfp.reg[vrz].udspi[1];
@@ -3496,7 +3496,7 @@ void FPUV3_HELPER(fstrd)(CPUCSKYState *env, uint32_t insn)
     a = env->regs[vrx];
     b = env->regs[vry];
     probe_pages(env, a + (b << shift), 8, GETPC());
-#ifndef TARGET_BIG_ENDIAN
+#if !TARGET_BIG_ENDIAN
     c = env->vfp.reg[vrz].udspi[0];
     csky_cpu_stl_data_ra(env, a + (b << shift), c, GETPC());
     c = env->vfp.reg[vrz].udspi[1];
@@ -3576,7 +3576,7 @@ void FPUV3_HELPER(fstmd)(CPUCSKYState *env, uint32_t insn)
         if (i + vrz >= 32) {
             break;
         }
-#ifndef TARGET_BIG_ENDIAN
+#if !TARGET_BIG_ENDIAN
         c = env->vfp.reg[vrz + i].udspi[0];
         csky_cpu_stl_data_ra(env, a + i * 8, c, GETPC());
         c = env->vfp.reg[vrz + i].udspi[1];
@@ -3688,7 +3688,7 @@ void FPUV3_HELPER(fstmud)(CPUCSKYState *env, uint32_t insn)
             break;
         }
 
-#ifndef TARGET_BIG_ENDIAN
+#if !TARGET_BIG_ENDIAN
         c = env->vfp.reg[vrz + i].udspi[0];
         csky_cpu_stl_data_ra(env, a, c, GETPC());
         c = env->vfp.reg[vrz + i].udspi[1];

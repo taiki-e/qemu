@@ -4358,7 +4358,7 @@ static inline void gen_vfp_ld(DisasContext *s, int dp, TCGv addr)
 {
     if (dp) {
         /*doesn't cause alignment exception*/
-#if !defined TARGET_BIG_ENDIAN
+#if !TARGET_BIG_ENDIAN
         tcg_gen_qemu_ld_i32(cpu_F0s, addr, s->mem_idx, MO_TEUL);
         tcg_gen_addi_i32(addr, addr, 4);
         tcg_gen_qemu_ld_i32(cpu_F1s, addr, s->mem_idx, MO_TEUL);
@@ -4379,7 +4379,7 @@ static inline void gen_vfp_st(DisasContext *s, int dp, TCGv addr)
 {
     if (dp) {
         /*doesn't cause alignment exception*/
-#if !defined TARGET_BIG_ENDIAN
+#if !TARGET_BIG_ENDIAN
         tcg_gen_extrl_i64_i32(cpu_F0s, cpu_F0d);
         tcg_gen_qemu_st_i32(cpu_F0s, addr, s->mem_idx, MO_TEUL);
         tcg_gen_shri_i64(cpu_F0d, cpu_F0d, 32);
