@@ -24,7 +24,7 @@
 #include "cpu-qom.h"
 #include "exec/translator.h"
 #include "exec/cpu_ldst.h"
-#include "tcg/tcg.h"
+#include "tcg/tcg-op.h"
 
 #if !defined(CONFIG_USER_ONLY)
 typedef enum TraceMode {
@@ -62,6 +62,34 @@ typedef struct DisasContext {
     int maybe_change_flow;
 #endif
 } DisasContext;
+
+#ifdef CONFIG_USER_ONLY
+/* Linux trap 2: csky_cmpxchg(old, new, ptr) returns 0 on success. */
+static inline void gen_trap2(DisasContext *ctx, TCGv_i32 a0,
+                             TCGv_i32 a1, TCGv_i32 a2)
+{
+    const MemOp op = MO_TEUL | MO_ALIGN;
+    TCGv_i32 prev = tcg_temp_new_i32();
+    TCGLabel *mismatch = gen_new_label();
+    TCGLabel *done = gen_new_label();
+
+    /*
+     * Like Linux arch/csky/kernel/atomic.S, don't require write access
+     * on a mismatch. Recheck the value atomically before storing.
+     */
+    tcg_gen_qemu_ld_i32(prev, a2, ctx->mem_idx, op);
+    tcg_gen_brcond_i32(TCG_COND_NE, prev, a0, mismatch);
+    tcg_gen_atomic_cmpxchg_i32(prev, a2, a0, a1, ctx->mem_idx, op);
+    tcg_gen_setcond_i32(TCG_COND_NE, a0, prev, a0);
+    tcg_gen_br(done);
+
+    gen_set_label(mismatch);
+    /* The fast failure path bypasses the full barrier of cmpxchg. */
+    tcg_gen_mb(TCG_MO_ALL | TCG_BAR_SC);
+    tcg_gen_movi_i32(a0, 1);
+    gen_set_label(done);
+}
+#endif
 
 #if !defined(CONFIG_USER_ONLY)
 typedef struct csky_tlb_t csky_tlb_t;

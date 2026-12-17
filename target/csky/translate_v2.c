@@ -3134,8 +3134,10 @@ static inline void special(DisasContext *ctx, int rx, uint32_t sop,
         break;
     case 0xa:
         /* trap 2 */
+#ifdef CONFIG_USER_ONLY
+        gen_trap2(ctx, cpu_R[0], cpu_R[1], cpu_R[2]);
+#else
         generate_exception(ctx, EXCP_CSKY_TRAP2);
-#if !defined(CONFIG_USER_ONLY)
         ctx->cannot_be_traced = 1;
 #endif
         break;

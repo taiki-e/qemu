@@ -29,7 +29,6 @@ void cpu_loop(CPUCSKYState *env)
 {
     CPUState *cs = env_cpu(env);
     int trapnr;
-    int *host_ptr;
     target_siginfo_t info;
     abi_ulong pc;
     target_ulong ret;
@@ -106,27 +105,6 @@ void cpu_loop(CPUCSKYState *env)
                 env->pc -= 4;
             } else if (ret != -QEMU_ESIGRETURN) {
                 env->regs[0] = ret;
-            }
-#endif
-            break;
-        case EXCP_CSKY_TRAP2:
-#if defined(TARGET_CSKYV1)
-            env->pc += 2;
-            host_ptr = g2h(cs, env->regs[4]);
-            if (tswap32(env->regs[2]) != *host_ptr)
-                env->regs[2] = 1;
-            else{
-                *host_ptr = tswap32(env->regs[3]);
-                env->regs[2] = 0;
-            }
-#elif defined(TARGET_CSKYV2)
-            env->pc += 4;
-            host_ptr = g2h(cs, env->regs[2]);
-            if (tswap32(env->regs[0]) != *host_ptr)
-                env->regs[0] = 1;
-            else {
-                *host_ptr = tswap32(env->regs[1]);
-                env->regs[0] = 0;
             }
 #endif
             break;

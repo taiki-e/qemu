@@ -1534,8 +1534,10 @@ static void disas_csky_v1_insn(CPUCSKYState *env, DisasContext *ctx)
 #endif
                     break;/*trap1*/
                 case 0xa:
+#ifdef CONFIG_USER_ONLY
+                    gen_trap2(ctx, cpu_R[2], cpu_R[3], cpu_R[4]);
+#else
                     generate_exception(ctx, EXCP_CSKY_TRAP2);
-#if !defined(CONFIG_USER_ONLY)
                     ctx->cannot_be_traced = 1;
 #endif
                     break;/*trap2*/
