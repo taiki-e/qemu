@@ -935,6 +935,7 @@ static void loongarch_cpu_class_init(ObjectClass *c, const void *data)
 
 #ifdef CONFIG_TCG
     cc->tcg_ops = &loongarch_tcg_ops;
+    cc->semi_ops = &loongarch_semihosting_ops;
 #endif
     dc->user_creatable = true;
 }

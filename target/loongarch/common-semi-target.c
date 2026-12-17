@@ -8,37 +8,56 @@
 
 #include "qemu/osdep.h"
 #include "cpu.h"
+#include "internals.h"
 #include "semihosting/common-semi.h"
 
-uint64_t common_semi_arg(CPUState *cs, int argno)
+static bool loongarch_semi_is_64bit(const CPUState *cs)
+{
+    return !is_va32(&LOONGARCH_CPU(cs)->env);
+}
+
+static uint64_t semi_gpr(const CPUState *cs, unsigned reg)
+{
+    const CPULoongArchState *env = cpu_env(cs);
+    uint64_t val = env->gpr[reg];
+
+    /* VA32 memory accesses use the low 32 bits of a GPR. */
+    return loongarch_semi_is_64bit(cs) ? val : (uint32_t)val;
+}
+
+static uint64_t loongarch_semi_arg(const CPUState *cs, int argno)
+{
+    return semi_gpr(cs, 4 + argno);
+}
+
+static void loongarch_semi_set_ret(CPUState *cs, uint64_t ret)
 {
     CPULoongArchState *env = cpu_env(cs);
-    return env->gpr[4 + argno];
+
+    /* Match the sign extension of a guest word result in TCG. */
+    env->gpr[4] = is_va32(env) ? (uint64_t)(int32_t)ret : ret;
 }
 
-void common_semi_set_ret(CPUState *cs, uint64_t ret)
+static void loongarch_semi_set_err(CPUState *cs, int err)
 {
-    CPULoongArchState *env = cpu_env(cs);
-    env->gpr[4] = ret;
 }
 
-bool is_64bit_semihosting(CPUArchState *env)
+static uint64_t loongarch_semi_stack_bottom(const CPUState *cs)
 {
-    return !is_va32(env);
+    return semi_gpr(cs, 3);
 }
 
-bool common_semi_sys_exit_is_extended(CPUState *cs)
-{
-    return is_64bit_semihosting(cpu_env(cs));
-}
-
-uint64_t common_semi_stack_bottom(CPUState *cs)
-{
-    CPULoongArchState *env = cpu_env(cs);
-    return env->gpr[3];
-}
-
-bool common_semi_has_synccache(CPUArchState *env)
+static bool loongarch_semi_has_synccache(const CPUState *cs)
 {
     return true;
 }
+
+const SemihostingCPUOps loongarch_semihosting_ops = {
+    .arg = loongarch_semi_arg,
+    .set_ret = loongarch_semi_set_ret,
+    .set_err = loongarch_semi_set_err,
+    .is_64bit = loongarch_semi_is_64bit,
+    .sys_exit_is_extended = loongarch_semi_is_64bit,
+    .stack_bottom = loongarch_semi_stack_bottom,
+    .has_synccache = loongarch_semi_has_synccache,
+};

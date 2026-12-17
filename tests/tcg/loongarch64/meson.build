@@ -20,6 +20,15 @@ tests += {
   'test_pcadd.c': {},
 }
 
+semihosting_cflags = ['-I', meson.current_source_dir()]
+tests += {
+  '../multiarch/arm-compat-semi/semiconsole.c': {
+    'cflags': semihosting_cflags,
+    'wrapper': [prog_run_with_input, 'X'],
+  },
+  '../multiarch/arm-compat-semi/semihosting.c': {'cflags': semihosting_cflags},
+}
+
 if 'qemu-loongarch64' in emulators
   tcg_tests += {
     'loongarch64-linux-user': {

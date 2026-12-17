@@ -24,6 +24,8 @@ void G_NORETURN do_raise_exception(CPULoongArchState *env,
                                    uintptr_t pc);
 
 #ifdef CONFIG_TCG
+extern const struct SemihostingCPUOps loongarch_semihosting_ops;
+
 int ieee_ex_to_loongarch(int xcpt);
 void restore_fp_status(CPULoongArchState *env);
 #endif
